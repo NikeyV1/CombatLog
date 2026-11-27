@@ -70,6 +70,39 @@ public class PluginConfig {
         return config.getBoolean("combat-log.restrictions.elytra.disabled-in-combat", true);
     }
 
+    public boolean enderChestDisabledInCombat() {
+        return config.getBoolean("combat-log.restrictions.ender-chest.disabled-in-combat", false);
+    }
+
+    public List<String> validationWarnings() {
+        List<String> warnings = new ArrayList<>();
+        String logout = config.getString("combat-log.punishment.logout.mode", "none").trim().toLowerCase(Locale.ROOT);
+        if (!List.of("none", "kill", "commands").contains(logout)) {
+            warnings.add("Invalid logout punishment mode; using none. Choose none, kill, or commands.");
+        } else if (logout.equals("none")) {
+            warnings.add("Logout punishment is disabled (mode: none).");
+        } else if (logout.equals("commands") && logoutPunishmentCommands().stream().allMatch(String::isBlank)) {
+            warnings.add("Logout punishment mode is commands, but no commands are configured.");
+        }
+        String commandMode = config.getString("combat-log.command-restrictions.mode", "blacklist").toLowerCase(Locale.ROOT);
+        if (!List.of("blacklist", "whitelist").contains(commandMode)) {
+            warnings.add("Invalid command restriction mode; using blacklist. Choose blacklist or whitelist.");
+        } else if (commandMode.equals("whitelist") && restrictedCommands().isEmpty()) {
+            warnings.add("The command whitelist is empty; all player commands are blocked during combat.");
+        }
+        if (!teleportingDisabledInCombat() && teleportingAllowEnderpearl()) {
+            warnings.add("allow-enderpearl has no effect while teleport blocking is disabled.");
+        }
+        if (timerDurationSeconds() <= 0) {
+            warnings.add("Combat timer duration should be greater than zero.");
+        }
+        String display = timerDisplayType();
+        if (!List.of("actionbar", "bossbar").contains(display)) {
+            warnings.add("Invalid timer display; choose actionbar or bossbar.");
+        }
+        return warnings;
+    }
+
     public boolean teleportingDisabledInCombat() {
         return config.getBoolean("combat-log.restrictions.teleporting.disabled-in-combat", false);
     }

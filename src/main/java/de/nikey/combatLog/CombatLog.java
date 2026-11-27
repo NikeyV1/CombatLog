@@ -30,7 +30,7 @@ import java.util.TreeMap;
 import java.util.function.UnaryOperator;
 
 public final class CombatLog extends JavaPlugin {
-    private static final int CURRENT_CONFIG_VERSION = 4;
+    private static final int CURRENT_CONFIG_VERSION = 5;
     private static final String CONFIG_VERSION_PATH = "config-version";
 
     private static final Map<Integer, List<PathMove>> PATH_MIGRATIONS = new TreeMap<>(Map.of(
@@ -85,6 +85,7 @@ public final class CombatLog extends JavaPlugin {
         ensureMessagesFileExists();
 
         pluginConfig = new PluginConfig(getConfig(), loadMessagesConfig());
+        logConfigWarnings();
         combatManager = new CombatManager(this, pluginConfig);
 
         registerListeners(pluginConfig);
@@ -159,6 +160,11 @@ public final class CombatLog extends JavaPlugin {
         reloadConfig();
         updateConfigIfNeeded();
         pluginConfig.reload(getConfig(), loadMessagesConfig());
+        logConfigWarnings();
+    }
+
+    private void logConfigWarnings() {
+        pluginConfig.validationWarnings().forEach(warning -> getLogger().warning(warning));
     }
 
     private FileConfiguration loadMessagesConfig() {

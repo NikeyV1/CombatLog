@@ -11,7 +11,7 @@ softdepend:
 commands:
   combatlog:
     description: CombatLog admin command
-    usage: /combatlog <reload|status <player>|untag <player>>
+    usage: /combatlog <check|reload|status <player>|untag <player>>
     permission: combatlog.admin
 
 permissions:

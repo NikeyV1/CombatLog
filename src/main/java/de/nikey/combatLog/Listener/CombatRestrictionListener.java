@@ -8,6 +8,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityToggleGlideEvent;
+import org.bukkit.event.inventory.InventoryOpenEvent;
+import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.player.*;
 import org.bukkit.scheduler.BukkitRunnable;
 
@@ -31,6 +33,17 @@ public class CombatRestrictionListener implements Listener {
     public CombatRestrictionListener(CombatManager combat, PluginConfig config) {
         this.combat = combat;
         this.config = config;
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onInventoryOpen(InventoryOpenEvent event) {
+        if (!(event.getPlayer() instanceof Player player)) return;
+        if (event.getInventory().getType() != InventoryType.ENDER_CHEST) return;
+        if (!config.enderChestDisabledInCombat() || !combat.isInCombat(player)) return;
+        if (player.hasPermission("combatlog.bypass")) return;
+
+        event.setCancelled(true);
+        player.sendMessage(config.message("combat-log.messages.ender-chest-denied", "<red>You can't open an Ender Chest in combat."));
     }
 
     // ── Elytra ────────────────────────────────────────────────────────────────

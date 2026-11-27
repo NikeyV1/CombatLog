@@ -1,4 +1,4 @@
-config-version: 4                        # Don't ever change this!
+config-version: 5                        # Don't ever change this!
 
 combat-log:
   # =========================
@@ -9,6 +9,8 @@ combat-log:
     display: actionbar                   # actionbar | bossbar
 
   restrictions:
+    ender-chest:
+      disabled-in-combat: false          # Prevent opening Ender Chests during combat
     elytra:
       disabled-in-combat: true
     teleporting:

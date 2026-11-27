@@ -2,6 +2,7 @@ package de.nikey.combatLog.Command;
 
 import de.nikey.combatLog.CombatLog;
 import de.nikey.combatLog.Command.Subcommand.ReloadSubcommand;
+import de.nikey.combatLog.Command.Subcommand.CheckSubcommand;
 import de.nikey.combatLog.Command.Subcommand.StatusSubcommand;
 import de.nikey.combatLog.Command.Subcommand.Subcommand;
 import de.nikey.combatLog.Command.Subcommand.UntagSubcommand;
@@ -22,6 +23,7 @@ public class CombatLogCommand implements CommandExecutor, TabCompleter {
 
     public CombatLogCommand(CombatLog plugin) {
         this.plugin = plugin;
+        register(new CheckSubcommand(plugin));
         register(new ReloadSubcommand(plugin));
         register(new StatusSubcommand(plugin));
         register(new UntagSubcommand(plugin));
@@ -61,6 +63,11 @@ public class CombatLogCommand implements CommandExecutor, TabCompleter {
         sender.sendMessage(plugin.getPluginConfig().message(
                 "commands.combatlog.usage-header",
                 "<yellow>Usage:"
+        ));
+        sender.sendMessage(plugin.getPluginConfig().message(
+                "commands.combatlog.usages.check",
+                "<gray>/{label} check",
+                placeholders
         ));
         sender.sendMessage(plugin.getPluginConfig().message(
                 "commands.combatlog.usages.reload",

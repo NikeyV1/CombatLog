@@ -39,7 +39,8 @@ public class ModrinthUpdateChecker {
                     String latestVersion = fetchLatestVersionWithRetry(urlString, 2);
                     if (latestVersion == null) return;
 
-                    if (!currentVersion.equalsIgnoreCase(latestVersion)) {
+                    String releaseVersion = latestVersion.split("\\+", 2)[0];
+                    if (!currentVersion.equalsIgnoreCase(releaseVersion)) {
                         plugin.getLogger().info("A new version is available!");
                         plugin.getLogger().info("Current: " + currentVersion + " | Latest: " + latestVersion);
                         plugin.getLogger().info("https://modrinth.com/plugin/simple-combatlog/versions");

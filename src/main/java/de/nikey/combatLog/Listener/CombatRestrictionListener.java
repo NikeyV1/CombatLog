@@ -4,13 +4,19 @@ import com.destroystokyo.paper.event.player.PlayerElytraBoostEvent;
 import de.nikey.combatLog.CombatLog;
 import de.nikey.combatLog.Combat.CombatManager;
 import de.nikey.combatLog.Config.PluginConfig;
+import org.bukkit.Material;
+import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
+import org.bukkit.event.Cancellable;
+import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.block.Action;
 import org.bukkit.event.entity.EntityToggleGlideEvent;
 import org.bukkit.event.inventory.InventoryOpenEvent;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.player.*;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.scheduler.BukkitRunnable;
 
 import java.util.HashMap;
@@ -24,6 +30,8 @@ import java.util.UUID;
  * Players with {@code combatlog.bypass} skip all restrictions.
  */
 public class CombatRestrictionListener implements Listener {
+
+    private static final boolean CANCELLABLE_RIPTIDE = Cancellable.class.isAssignableFrom(PlayerRiptideEvent.class);
 
     private final CombatManager combat;
     private final PluginConfig config;
@@ -143,13 +151,31 @@ public class CombatRestrictionListener implements Listener {
         long now  = System.currentTimeMillis();
         long last = riptideCooldowns.getOrDefault(player.getUniqueId(), 0L);
 
-        if (now - last >= config.riptideCooldownMs()) {
+        if (!CANCELLABLE_RIPTIDE || now - last >= config.riptideCooldownMs()) {
             riptideCooldowns.put(player.getUniqueId(), now);
         } else {
-            event.setCancelled(true);
+            ((Cancellable) event).setCancelled(true);
             applyDamage(player);
             player.sendMessage(config.message("combat-log.messages.riptide-denied", "&cYou can't use riptide in combat"));
         }
+    }
+
+    @EventHandler
+    public void onRiptideInteract(PlayerInteractEvent event) {
+        if (CANCELLABLE_RIPTIDE) return;
+        if (event.getAction() != Action.RIGHT_CLICK_AIR && event.getAction() != Action.RIGHT_CLICK_BLOCK) return;
+        if (event.useItemInHand() == Event.Result.DENY) return;
+        ItemStack item = event.getItem();
+        if (item == null || item.getType() != Material.TRIDENT || !item.containsEnchantment(Enchantment.RIPTIDE)) return;
+        Player player = event.getPlayer();
+        if (!config.stopRiptidingInCombat() || !combat.isInCombat(player)) return;
+        if (player.hasPermission("combatlog.bypass")) return;
+        long last = riptideCooldowns.getOrDefault(player.getUniqueId(), 0L);
+        if (System.currentTimeMillis() - last >= config.riptideCooldownMs()) return;
+
+        event.setUseItemInHand(Event.Result.DENY);
+        applyDamage(player);
+        player.sendMessage(config.message("combat-log.messages.riptide-denied", "&cYou can't use riptide in combat"));
     }
 
     // ── Helper ────────────────────────────────────────────────────────────────
